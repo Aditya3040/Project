@@ -34,4 +34,37 @@ elif option == "Forecasts":
 
 st.markdown("---")
 st.caption("Developed by: Aditya | Powered by LSTM & XGBoost Forecasting Models")
+import streamlit as st
+import pandas as pd
+from pytrends.request import TrendReq
+import matplotlib.pyplot as plt
+
+st.title("Analyze and forecast public mental health interest using Google Trends data")
+
+# -----------------------------
+# LIVE GOOGLE TRENDS FETCH
+# -----------------------------
+pytrends = TrendReq(hl='en-US', tz=330)
+
+pytrends.build_payload(
+    kw_list=['mental health'],
+    timeframe='today 5-y'
+)
+
+df = pytrends.interest_over_time()
+
+if 'isPartial' in df.columns:
+    df = df.drop(columns=['isPartial'])
+
+df = df.reset_index()
+
+st.subheader("Live data fetched from Google Trends")
+st.dataframe(df)
+
+# Plot
+fig, ax = plt.subplots()
+ax.plot(df['date'], df['mental health'])
+plt.xticks(rotation=45)
+st.pyplot(fig)
+
 
